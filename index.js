@@ -5,8 +5,9 @@ const cron = require("node-cron");
 require("dotenv").config();
 
 // ✅ من Environment Variables (مهم جدًا)
-const TOKEN = "8660953584:AAEyRRopqxt6VXV28KLLq49I_QdVsRE0lXo";
-const CHAT_ID = "8195190300";
+const TOKEN = process.env.TOKEN;
+const CHAT_ID = process.env.CHAT_ID;
+
 const bot = new TelegramBot(TOKEN);
 
 // API
