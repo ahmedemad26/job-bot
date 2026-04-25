@@ -2,8 +2,9 @@ const axios = require("axios");
 const TelegramBot = require("node-telegram-bot-api");
 const cron = require("node-cron");
 
-const TOKEN = "8660953584:AAFh6QEBn7lU-zHHEMy13vbadrfuDPJp_-s"; // ⚠️ غير التوكن
-const CHAT_ID = "8195190300";
+// ✅ من Environment Variables (مهم جدًا)
+const TOKEN = process.env.TOKEN;
+const CHAT_ID = process.env.CHAT_ID;
 
 const bot = new TelegramBot(TOKEN);
 
@@ -28,29 +29,28 @@ async function getJobs() {
   }
 }
 
-// 🎯 فلترة ذكية
+// 🎯 فلترة Frontend + Junior
+const KEYWORDS = [
+  "frontend",
+  "front-end",
+  "react",
+  "next",
+  "javascript",
+  "web developer"
+];
+
 function match(job) {
   const text = (
-    (job.title || "") +
-    " " +
-    (job.description || "")
+    (job.title || "") + " " + (job.description || "")
   ).toLowerCase();
 
-  const isFrontend =
-    text.includes("frontend") ||
-    text.includes("react") ||
-    text.includes("next");
-
-  const isEnglish =
-    text.includes("developer") ||
-    text.includes("engineer");
-
+  const isFrontend = KEYWORDS.some(k => text.includes(k));
   const isJunior =
     text.includes("junior") ||
     text.includes("intern") ||
     text.includes("entry");
 
-  return isFrontend && isEnglish && isJunior;
+  return isFrontend && isJunior;
 }
 
 async function run() {
@@ -60,24 +60,30 @@ async function run() {
     try {
       if (!job.slug || sent.has(job.slug)) continue;
 
-      // 👇 أهم سطر (الفلترة)
+      // ✅ فلترة
       if (!match(job)) continue;
 
       sent.add(job.slug);
 
+      // 🧠 منع تضخم الذاكرة
+      if (sent.size > 200) sent.clear();
+
       const title = job.title || "No title";
       const company = job.company_name || "Unknown";
       const location = job.location || "Remote";
-      const link = job.url || "No link";
+      const link = job.url || "#";
 
       console.log("Sending job:", title);
 
       await bot.sendMessage(CHAT_ID, `
-💼 ${title}
+💼 *${title}*
 🏢 ${company}
 🌍 ${location}
-🔗 ${link}
-      `);
+
+🔗 [Apply Here](${link})
+      `, {
+        parse_mode: "Markdown"
+      });
 
     } catch (err) {
       console.log("Error sending job:", err.message);
