@@ -2,10 +2,11 @@ const axios = require("axios");
 const TelegramBot = require("node-telegram-bot-api");
 const cron = require("node-cron");
 
-// ✅ من Environment Variables (مهم جدًا)
-const TOKEN = process.env.TOKEN;
-const CHAT_ID = process.env.CHAT_ID;
+require("dotenv").config();
 
+// ✅ من Environment Variables (مهم جدًا)
+const TOKEN = "8660953584:AAEyRRopqxt6VXV28KLLq49I_QdVsRE0lXo";
+const CHAT_ID = "8195190300";
 const bot = new TelegramBot(TOKEN);
 
 // API
@@ -44,13 +45,34 @@ function match(job) {
     (job.title || "") + " " + (job.description || "")
   ).toLowerCase();
 
-  const isFrontend = KEYWORDS.some(k => text.includes(k));
+  const frontendKeywords = [
+    "frontend",
+    "front-end",
+    "react",
+    "next",
+    "javascript",
+    "web developer"
+  ];
+
+  const excluded = [
+    "backend",
+    "designer",
+    "marketing",
+    "sales",
+    "manager",
+    "data",
+    ".net"
+  ];
+
+  const isFrontend = frontendKeywords.some(k => text.includes(k));
   const isJunior =
     text.includes("junior") ||
     text.includes("intern") ||
     text.includes("entry");
 
-  return isFrontend && isJunior;
+  const isExcluded = excluded.some(k => text.includes(k));
+
+  return isFrontend && isJunior && !isExcluded;
 }
 
 async function run() {
